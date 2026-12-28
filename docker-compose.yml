@@ -2,9 +2,9 @@ services:
   db:
     image: postgres:16-alpine
     environment:
-      POSTGRES_USER: expense
-      POSTGRES_PASSWORD: expense123
-      POSTGRES_DB: expenses
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
     volumes:
       - pgdata:/var/lib/postgresql/data
 
@@ -12,9 +12,9 @@ services:
     build: ./backend
     environment:
       DB_HOST: db
-      DB_USER: expense
-      DB_PASSWORD: expense123
-      DB_NAME: expenses
+      DB_USER: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      DB_NAME: ${POSTGRES_DB}
     depends_on:
       - db
 
