@@ -1,0 +1,78 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Expense Tracker</title>
+  <style>
+    body { font-family: sans-serif; max-width: 700px; margin: 2rem auto; padding: 0 1rem; }
+    form { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    input, select, button { padding: .4rem; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: .4rem; border-bottom: 1px solid #ddd; text-align: left; }
+  </style>
+</head>
+<body>
+  <h1>Expense Tracker</h1>
+
+  <form id="form">
+    <input id="desc" placeholder="Description" required>
+    <input id="amount" type="number" step="0.01" min="0.01" placeholder="Amount" required>
+    <select id="category">
+      <option>Food</option><option>Travel</option><option>Bills</option>
+      <option>Shopping</option><option>Other</option>
+    </select>
+    <input id="date" type="date" required>
+    <button>Add</button>
+  </form>
+
+  <p><strong id="total"></strong></p>
+  <table>
+    <thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Amount</th><th></th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+
+  <script>
+    async function load() {
+      const res = await fetch('/api/expenses');
+      const data = await res.json();
+      let total = 0;
+      document.getElementById('rows').innerHTML = data.map((e) => {
+        total += Number(e.amount);
+        return `<tr>
+          <td>${e.spent_on}</td>
+          <td>${e.description}</td>
+          <td>${e.category}</td>
+          <td>${Number(e.amount).toFixed(2)}</td>
+          <td><button onclick="remove(${e.id})">X</button></td>
+        </tr>`;
+      }).join('');
+      document.getElementById('total').textContent = 'Total: ' + total.toFixed(2);
+    }
+
+    async function remove(id) {
+      await fetch('/api/expenses/' + id, { method: 'DELETE' });
+      load();
+    }
+
+    document.getElementById('form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      await fetch('/api/expenses', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          description: desc.value,
+          amount: amount.value,
+          category: category.value,
+          spent_on: date.value,
+        }),
+      });
+      e.target.reset();
+      date.valueAsDate = new Date();
+      load();
+    });
+
+    date.valueAsDate = new Date();
+    load();
+  </script>
+</body>
+</html>
